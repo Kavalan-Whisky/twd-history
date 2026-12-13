@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台幣匯率歷史博物館 — 1 美元換多少台幣？（1949–2025）</title>
+<meta name="description" content="1949 到 2025 年台幣兌美元匯率的歷史走勢、重大事件與換算小遊戲。歷史匯率為約略參考值。">
+<style>
+:root{--bg:#f6efe2;--card:#fffdf6;--ink:#33291a;--muted:#8a7a5c;--gold:#b8860b;--gold2:#d9a441;--green:#2e7d5b;--red:#b3402e;--line:#e4d7ba;--radius:18px}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:radial-gradient(900px 460px at 85% -10%,#f3dfae 0,transparent 60%),linear-gradient(180deg,var(--bg),#efe3cb);color:var(--ink);min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+header{text-align:center;padding:22px 0 8px}
+header .coin{font-size:50px;display:block}
+h1{margin:6px 0 4px;font-size:clamp(26px,6vw,40px);letter-spacing:.04em}
+.sub{color:var(--muted);margin:0 0 14px;line-height:1.7}
+.warn{background:#fdf3d8;border:1.5px solid var(--gold2);border-radius:var(--radius);padding:13px 16px;line-height:1.65;font-size:14.5px;margin:0 0 18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:0 0 18px;box-shadow:0 10px 26px rgba(120,90,30,.12)}
+.panel h2{margin:0 0 12px;font-size:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 15px;font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#fff}
+canvas#chart{width:100%;height:340px;display:block;touch-action:pan-y;cursor:crosshair}
+.readout{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;background:#fdf6e0;border:1px dashed var(--gold2);border-radius:14px;padding:12px 16px;margin-top:10px;line-height:1.6}
+.readout .yr{font-size:26px;font-weight:900}
+.readout .rate{font-size:22px;font-weight:900;color:var(--gold)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat .v{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
+.stat .k{color:var(--muted);font-size:13px;margin-top:2px}
+.timeline{position:relative;margin:6px 0 0 8px;padding-left:22px;border-left:3px solid var(--line)}
+.event{position:relative;padding:8px 0 8px 6px;cursor:pointer;background:none;border:0;font:inherit;text-align:left;width:100%;color:var(--ink);border-radius:10px}
+.event:hover{background:#fdf6e0}
+.event.selected{background:#fdf0cd}
+.event::before{content:"";position:absolute;left:-30px;top:16px;width:13px;height:13px;border-radius:50%;background:var(--gold2);border:2.5px solid #fff;box-shadow:0 0 0 2px var(--gold2)}
+.event .y{font-weight:900;color:var(--gold)}
+.event .t{font-weight:800}
+.event .d{color:var(--muted);font-size:14px;line-height:1.6}
+.conv{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:end}
+@media(max-width:560px){.conv{grid-template-columns:1fr}}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 6px}
+input[type=number],input[type=range]{width:100%;font:inherit}
+input[type=number]{padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+.convOut{font-size:clamp(19px,4.5vw,26px);font-weight:900;line-height:1.55;background:#fdf6e0;border-radius:14px;padding:16px;text-align:center}
+.convOut .usd{color:var(--green)}
+.hint{color:var(--muted);font-size:13.5px;line-height:1.65;margin-top:8px}
+.decades{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.decade{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;text-align:left;font:inherit;color:var(--ink);width:100%}
+.decade:hover{border-color:var(--gold2)}
+.decade h3{margin:0 0 6px;font-size:17px}
+.decade .meta{color:var(--muted);font-size:13.5px;line-height:1.7}
+.decade .avg{font-size:24px;font-weight:900;color:var(--gold)}
+footer{color:var(--muted);font-size:13px;line-height:1.8;text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="coin" aria-hidden="true">🏛️💵</span>
+  <h1>台幣匯率歷史博物館</h1>
+  <p class="sub">從 1949 年新臺幣發行（1 美元換 5 元）到今天——<br>一條曲線看完 76 年的升值、貶值與風暴。</p>
+</header>
+
+<div class="warn" role="note">
+  ⚠️ <b>先說清楚：</b>本館的歷史匯率為<b>約略參考值</b>（年平均概數，早期多年重匯率時期取代表值），整理自公開歷史資料，<b>非官方精確數據</b>，不適合用於財務、報稅或交易決策。
+</div>
+
+<section class="panel" aria-labelledby="chartH">
+  <h2 id="chartH">📈 1 美元 = 多少新臺幣？</h2>
+  <div class="chips" id="ranges" role="group" aria-label="時間範圍"></div>
+  <canvas id="chart" width="920" height="340" aria-label="台幣兌美元歷史匯率折線圖"></canvas>
+  <div class="readout" id="readout"></div>
+  <div class="stats" id="stats"></div>
+  <p class="hint">在圖上移動滑鼠或點按，即可查看該年份的匯率；金色圓點是重大事件，點下方年表也能跳到該年。數字越大＝台幣越貶值（換 1 美元要更多台幣），數字越小＝台幣越升值。</p>
+</section>
+
+<section class="panel" aria-labelledby="convH">
+  <h2 id="convH">🧮 時光換算機</h2>
+  <div class="conv">
+    <div>
+      <label for="yearRange">選擇年份：<span id="yearLabel"></span></label>
+      <input type="range" id="yearRange" min="1949" max="2025" step="1" value="1992">
+      <label for="amount">新臺幣金額（元）</label>
+      <input type="number" id="amount" value="10000" min="0" step="100">
+    </div>
+    <div class="convOut" id="convOut"></div>
+  </div>
+  <p class="hint">只是用該年匯率換算，沒有考慮物價通膨——當年的 1 萬元，購買力跟今天完全不同喔。</p>
+</section>
+
+<section class="panel" aria-labelledby="eventsH">
+  <h2 id="eventsH">🗓️ 重大事件年表</h2>
+  <div class="timeline" id="timeline"></div>
+</section>
+
+<section class="panel" aria-labelledby="decadeH">
+  <h2 id="decadeH">🗄️ 年代展櫃</h2>
+  <div class="decades" id="decades"></div>
+</section>
+
+<footer>
+  免責聲明：本頁歷史匯率為約略參考值（年平均概數），資料整理自公開歷史資料，非中央銀行或其他官方機構發布之精確數據；早期（1950 年代）台灣實施多重匯率，本館取代表值呈現。內容僅供教育與趣味參考，不構成任何投資或財務建議；即時匯率請以銀行牌告為準。
+</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* Yearly approximate average TWD per 1 USD, 1949-2025.
+   Early years: representative value during the multiple-exchange-rate era. */
+var RAW=[
+[1949,5.0],[1950,7.5],[1951,10.3],[1952,15.6],[1953,15.6],[1954,18.8],[1955,24.8],
+[1956,24.8],[1957,30.0],[1958,36.4],[1959,38.0],[1960,40.0],[1961,40.0],[1962,40.0],
+[1963,40.0],[1964,40.0],[1965,40.0],[1966,40.0],[1967,40.0],[1968,40.0],[1969,40.0],
+[1970,40.0],[1971,40.0],[1972,40.0],[1973,38.0],[1974,38.0],[1975,38.0],[1976,38.0],
+[1977,38.0],[1978,36.0],[1979,36.0],[1980,36.0],[1981,37.8],[1982,39.9],[1983,40.2],
+[1984,39.5],[1985,39.9],[1986,35.5],[1987,28.6],[1988,28.2],[1989,26.4],[1990,26.9],
+[1991,26.8],[1992,25.4],[1993,26.6],[1994,26.5],[1995,26.5],[1996,27.5],[1997,28.7],
+[1998,33.5],[1999,32.3],[2000,31.2],[2001,33.8],[2002,34.6],[2003,34.4],[2004,33.4],
+[2005,32.2],[2006,32.5],[2007,32.8],[2008,31.5],[2009,33.0],[2010,31.6],[2011,29.5],
+[2012,29.6],[2013,29.8],[2014,30.4],[2015,31.9],[2016,32.3],[2017,30.4],[2018,30.2],
+[2019,31.0],[2020,29.6],[2021,28.0],[2022,29.8],[2023,31.2],[2024,32.1],[2025,30.5]
+];
+var DATA=RAW.map(function(r){return {year:r[0],rate:r[1]};});
+var EVENTS=[
+ {year:1949,title:'新臺幣發行',desc:'6 月 15 日新臺幣誕生，4 萬舊臺幣換 1 元新臺幣，當時約 5 元換 1 美元。'},
+ {year:1958,title:'匯率單一化',desc:'多重匯率逐步整合，匯率走向 1 美元約 36–40 元，1960 年代長期固定在 40 元。'},
+ {year:1971,title:'布列敦森林體系瓦解',desc:'美國宣布美元與黃金脫鉤，全球固定匯率時代結束；台幣隨後小幅升值至 38 元。'},
+ {year:1978,title:'台幣升值至 36 元',desc:'貿易順差擴大、物價壓力下，台幣由 38 元升至 36 元，並走向管理浮動。'},
+ {year:1985,title:'廣場協議',desc:'美日等五國協議讓美元貶值，亞洲貨幣競相升值，台幣開始一路走強。'},
+ {year:1987,title:'台幣狂升',desc:'熱錢湧入、順差龐大，台幣由近 40 元急升到 28 元上下，出口業哀鴻遍野。'},
+ {year:1992,title:'台幣最強年代',desc:'年平均約 25.4 元，是這段歷史裡台幣相對美元最強的時期之一。'},
+ {year:1997,title:'亞洲金融風暴',desc:'泰銖崩盤引爆區域危機，台幣由 27 元多貶至 32 元以上，1998 年平均約 33.5 元。'},
+ {year:2002,title:'貶值低點',desc:'網路泡沫後景氣低迷，年平均約 34.6 元，為 1980 年代中期以來最弱。'},
+ {year:2008,title:'全球金融海嘯',desc:'雷曼兄弟倒閉引爆危機，資金逃向美元，台幣先升後貶、波動劇烈。'},
+ {year:2011,title:'熱錢推升台幣',desc:'歐債危機與量化寬鬆下資金湧入亞洲，台幣升破 29 元，年平均約 29.5 元。'},
+ {year:2020,title:'疫情與資金流入',desc:'台灣防疫與半導體出口亮眼，台幣升至 28 元多，2021 年平均約 28.0 元。'},
+ {year:2022,title:'美國暴力升息',desc:'聯準會快速升息抗通膨，美元走強，台幣由 27 元多貶回 31 元上下。'},
+ {year:2025,title:'升值潮',desc:'2025 年 5 月台幣單日狂升逾 1 元引發熱議，年平均回落至 30 元上下。'}
+];
+var RANGES=[
+ {id:'all',label:'全部（1949–2025）',from:1949,to:2025},
+ {id:'1980',label:'1980 年後',from:1980,to:2025},
+ {id:'2000',label:'2000 年後',from:2000,to:2025},
+ {id:'10y',label:'近 10 年',from:2016,to:2025}
+];
+function rateForYear(year){
+  for(var i=0;i<DATA.length;i++) if(DATA[i].year===year) return DATA[i].rate;
+  return null;
+}
+function filterRange(rangeId){
+  var r=null;
+  for(var i=0;i<RANGES.length;i++) if(RANGES[i].id===rangeId) r=RANGES[i];
+  if(!r) r=RANGES[0];
+  return DATA.filter(function(d){return d.year>=r.from&&d.year<=r.to;});
+}
+function statsFor(points){
+  if(!points||!points.length) return null;
+  var min=points[0],max=points[0],sum=0;
+  points.forEach(function(p){ if(p.rate<min.rate)min=p; if(p.rate>max.rate)max=p; sum+=p.rate; });
+  var first=points[0],last=points[points.length-1];
+  return {count:points.length,min:min,max:max,avg:sum/points.length,
+          first:first,last:last,changePct:(last.rate-first.rate)/first.rate*100};
+}
+function statsForRange(rangeId){ return statsFor(filterRange(rangeId)); }
+function nearestPoint(ratio,rangeId){
+  var pts=filterRange(rangeId);
+  if(!pts.length) return null;
+  var r=Math.min(1,Math.max(0,ratio));
+  var idx=Math.round(r*(pts.length-1));
+  return pts[idx];
+}
+function convertNTDtoUSD(amount,year){
+  var rate=rateForYear(year);
+  if(rate==null||!isFinite(amount)) return null;
+  return amount/rate;
+}
+function convertUSDtoNTD(amount,year){
+  var rate=rateForYear(year);
+  if(rate==null||!isFinite(amount)) return null;
+  return amount*rate;
+}
+function decadeSummary(){
+  var out=[];
+  for(var start=1940;start<=2020;start+=10){
+    var pts=DATA.filter(function(d){return d.year>=start&&d.year<start+10;});
+    if(!pts.length) continue;
+    var s=statsFor(pts);
+    out.push({decade:start,label:start+' 年代',from:pts[0].year,to:pts[pts.length-1].year,
+              count:pts.length,avg:s.avg,min:s.min,max:s.max});
+  }
+  return out;
+}
+function eventForYear(year){
+  for(var i=0;i<EVENTS.length;i++) if(EVENTS[i].year===year) return EVENTS[i];
+  return null;
+}
+
+/* ---------- UI ---------- */
+var rangeId='all', selectedYear=1992;
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fmt(n,d){return Number(n).toLocaleString('zh-Hant',{minimumFractionDigits:d==null?1:d,maximumFractionDigits:d==null?1:d});}
+function selectYear(year){
+  if(rateForYear(year)==null) return null;
+  selectedYear=year;
+  var slider=$('yearRange'); if(slider) slider.value=year;
+  renderReadout(); renderConv(); drawChart(); markEvents();
+  return year;
+}
+function setRange(id){
+  var ok=RANGES.some(function(r){return r.id===id;});
+  if(!ok) return null;
+  rangeId=id; buildRanges(); renderStats(); drawChart();
+  return rangeId;
+}
+function buildRanges(){
+  $('ranges').innerHTML=RANGES.map(function(r){
+    return '<button type="button" class="chip" data-range="'+r.id+'" aria-pressed="'+(r.id===rangeId)+'">'+r.label+'</button>';
+  }).join('');
+  Array.prototype.forEach.call($('ranges').querySelectorAll('[data-range]'),function(b){
+    b.addEventListener('click',function(){ setRange(b.getAttribute('data-range')); });
+  });
+}
+function renderReadout(){
+  var rate=rateForYear(selectedYear), ev=eventForYear(selectedYear);
+  $('readout').innerHTML='<span class="yr">'+selectedYear+' 年</span>'+
+    '<span>1 美元 ≈</span><span class="rate">NT$ '+fmt(rate)+'</span>'+
+    '<span>（約略年平均）</span>'+
+    (ev?'<span>📌 '+esc(ev.title)+'</span>':'');
+}
+function renderStats(){
+  var s=statsForRange(rangeId);
+  var cards=[
+    [fmt(s.min.rate)+' 元','最強（台幣最貴）· '+s.min.year+' 年'],
+    [fmt(s.max.rate)+' 元','最弱（台幣最便宜）· '+s.max.year+' 年'],
+    [fmt(s.avg)+' 元','區間平均'],
+    [(s.changePct>=0?'+':'')+fmt(s.changePct)+'%','首尾變化 '+s.first.year+'→'+s.last.year]
+  ];
+  $('stats').innerHTML=cards.map(function(c){
+    return '<div class="stat"><div class="v">'+c[0]+'</div><div class="k">'+c[1]+'</div></div>';
+  }).join('');
+}
+function renderConv(){
+  $('yearLabel').textContent=selectedYear+' 年';
+  var amount=parseFloat($('amount').value);
+  var usd=convertNTDtoUSD(amount,selectedYear);
+  var rate=rateForYear(selectedYear);
+  if(usd==null||!isFinite(amount)){
+    $('convOut').textContent='請輸入有效金額';
+    return;
+  }
+  $('convOut').innerHTML=selectedYear+' 年的 NT$ '+fmt(amount,0)+'<br>= <span class="usd">US$ '+fmt(usd,2)+'</span>'+
+    '<div class="hint" style="margin-top:6px">以當年約 NT$ '+fmt(rate)+' = US$ 1 換算</div>';
+}
+function markEvents(){
+  Array.prototype.forEach.call(document.querySelectorAll('.event'),function(el){
+    el.classList.toggle('selected',+el.getAttribute('data-year')===selectedYear);
+  });
+}
+function buildEvents(){
+  $('timeline').innerHTML=EVENTS.map(function(e){
+    return '<button type="button" class="event" data-year="'+e.year+'">'+
+      '<span class="y">'+e.year+'</span> <span class="t">'+esc(e.title)+'</span>'+
+      ' <span class="d">（約 NT$ '+fmt(rateForYear(e.year))+' / US$）</span>'+
+      '<div class="d">'+esc(e.desc)+'</div></button>';
+  }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('.event'),function(el){
+    el.addEventListener('click',function(){
+      var y=+el.getAttribute('data-year');
+      var pts=filterRange(rangeId);
+      if(y<pts[0].year||y>pts[pts.length-1].year) setRange('all');
+      selectYear(y);
+      if($('chart').scrollIntoView) $('chart').scrollIntoView({behavior:'smooth',block:'center'});
+    });
+  });
+}
+function buildDecades(){
+  $('decades').innerHTML=decadeSummary().map(function(d){
+    return '<button type="button" class="decade" data-decade="'+d.decade+'">'+
+      '<h3>'+d.label+'</h3><div class="avg">NT$ '+fmt(d.avg)+'</div>'+
+      '<div class="meta">'+d.from+'–'+d.to+' 年平均<br>最強 '+fmt(d.min.rate)+'（'+d.min.year+'）· 最弱 '+fmt(d.max.rate)+'（'+d.max.year+'）</div></button>';
+  }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('.decade'),function(el){
+    el.addEventListener('click',function(){
+      var start=+el.getAttribute('data-decade');
+      var pts=DATA.filter(function(d){return d.year>=start&&d.year<start+10;});
+      if(pts.length){ setRange('all'); selectYear(pts[Math.floor(pts.length/2)].year); }
+    });
+  });
+}
+function drawChart(){
+  var canvas=$('chart'); if(!canvas||!canvas.getContext) return;
+  var ctx=null; try{ ctx=canvas.getContext('2d'); }catch(e){}
+  if(!ctx) return;
+  var pts=filterRange(rangeId);
+  var W=canvas.width,H=canvas.height;
+  var padL=52,padR=18,padT=22,padB=36;
+  var rates=pts.map(function(p){return p.rate;});
+  var lo=Math.min.apply(null,rates), hi=Math.max.apply(null,rates);
+  var span=(hi-lo)||1; lo-=span*0.12; hi+=span*0.12;
+  function X(i){ return padL+(W-padL-padR)*(pts.length===1?0.5:i/(pts.length-1)); }
+  function Y(v){ return padT+(H-padT-padB)*(1-(v-lo)/(hi-lo)); }
+  ctx.clearRect(0,0,W,H);
+  ctx.font='13px sans-serif';
+  for(var g=0;g<=4;g++){
+    var v=lo+(hi-lo)*g/4, y=Y(v);
+    ctx.strokeStyle='#eadfc2'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(W-padR,y); ctx.stroke();
+    ctx.fillStyle='#8a7a5c'; ctx.textAlign='right'; ctx.textBaseline='middle';
+    ctx.fillText(v.toFixed(0),padL-8,y);
+  }
+  ctx.fillStyle='#8a7a5c'; ctx.textAlign='center'; ctx.textBaseline='top';
+  var tickEvery=Math.ceil(pts.length/8);
+  pts.forEach(function(p,i){ if(i%tickEvery===0||i===pts.length-1) ctx.fillText(String(p.year),X(i),H-padB+8); });
+  /* area + line */
+  ctx.beginPath();
+  pts.forEach(function(p,i){ if(i===0)ctx.moveTo(X(i),Y(p.rate)); else ctx.lineTo(X(i),Y(p.rate)); });
+  ctx.strokeStyle='#b8860b'; ctx.lineWidth=2.6; ctx.lineJoin='round'; ctx.stroke();
+  ctx.lineTo(X(pts.length-1),H-padB); ctx.lineTo(X(0),H-padB); ctx.closePath();
+  ctx.fillStyle='rgba(217,164,65,0.16)'; ctx.fill();
+  /* event dots */
+  EVENTS.forEach(function(e){
+    for(var i=0;i<pts.length;i++){
+      if(pts[i].year===e.year){
+        ctx.beginPath(); ctx.arc(X(i),Y(pts[i].rate),5,0,Math.PI*2);
+        ctx.fillStyle='#fff'; ctx.fill();
+        ctx.strokeStyle='#b8860b'; ctx.lineWidth=2.4; ctx.stroke();
+      }
+    }
+  });
+  /* selected point */
+  for(var j=0;j<pts.length;j++){
+    if(pts[j].year===selectedYear){
+      ctx.strokeStyle='rgba(179,64,46,0.5)'; ctx.lineWidth=1.4;
+      ctx.beginPath(); ctx.moveTo(X(j),padT); ctx.lineTo(X(j),H-padB); ctx.stroke();
+      ctx.beginPath(); ctx.arc(X(j),Y(pts[j].rate),7.5,0,Math.PI*2);
+      ctx.fillStyle='#b3402e'; ctx.fill();
+      ctx.strokeStyle='#fff'; ctx.lineWidth=2.4; ctx.stroke();
+      ctx.font='700 15px sans-serif'; ctx.fillStyle='#33291a';
+      ctx.textAlign=X(j)>W-130?'right':'left'; ctx.textBaseline='bottom';
+      ctx.fillText(pts[j].year+'：NT$ '+pts[j].rate.toFixed(1),X(j)+(X(j)>W-130?-12:12),Y(pts[j].rate)-10);
+    }
+  }
+}
+function chartRatioFromEvent(e){
+  var canvas=$('chart'), rect=canvas.getBoundingClientRect();
+  var padL=52,padR=18;
+  var scaleX=canvas.width/rect.width;
+  var x=(e.clientX-rect.left)*scaleX;
+  return (x-padL)/(canvas.width-padL-padR);
+}
+function init(){
+  buildRanges(); buildEvents(); buildDecades();
+  renderStats(); renderReadout(); renderConv(); drawChart(); markEvents();
+  $('yearRange').addEventListener('input',function(){ selectYear(+this.value); });
+  $('amount').addEventListener('input',renderConv);
+  var canvas=$('chart');
+  function pick(e){
+    var p=nearestPoint(chartRatioFromEvent(e),rangeId);
+    if(p) selectYear(p.year);
+  }
+  canvas.addEventListener('mousemove',pick);
+  canvas.addEventListener('click',pick);
+  canvas.addEventListener('touchstart',function(e){
+    if(e.touches&&e.touches[0]) pick(e.touches[0]);
+  },{passive:true});
+  window.addEventListener('resize',drawChart);
+}
+init(); /* script is at end of body: DOM is ready */
+
+window.__app={
+  DATA:DATA, EVENTS:EVENTS, RANGES:RANGES,
+  rateForYear:rateForYear, filterRange:filterRange,
+  statsFor:statsFor, statsForRange:statsForRange,
+  nearestPoint:nearestPoint, convertNTDtoUSD:convertNTDtoUSD,
+  convertUSDtoNTD:convertUSDtoNTD, decadeSummary:decadeSummary,
+  eventForYear:eventForYear, selectYear:selectYear, setRange:setRange,
+  getSelectedYear:function(){return selectedYear;},
+  getRange:function(){return rangeId;}, drawChart:drawChart
+};
+})();
+</script>
+</body>
+</html>
